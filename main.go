@@ -24,51 +24,45 @@ func main() {
 	//testGetCaptcha()
 
 	// 试用登录
-	testTrialLogin()
+	//testTrialLogin()
 	//
-	//// 密码登录
+	// 密码登录
 	//testPwdLogin()
 	//
-	//// 卡密登录
+	// 卡密登录
 	//testKaLogin()
 	//
-	//// 获取用户信息
+	// 获取用户信息
 	//testGetUserInfo()
 	//
-	//// 修改密码
+	// 修改密码
 	//testChangePassword()
 	//
-	//// 以卡充卡
+	// 以卡充卡
 	//testRechargeKa()
 	//
-	//// 账号充值
+	// 账号充值
 	//testRecharge()
 	//
-	//// 卡密解绑设备
+	// 卡密解绑设备
 	//testUnbindDeviceKaPwd()
 	//
-	//// 解绑设备
+	// 账密解绑设备
 	//testUnbindDevice()
 	//
-	//// 退出登录
+	// 退出登录
 	//testLoginOut()
 	//
 	//fmt.Println("==================== 配置管理模块 ====================")
-	//// 更新用户配置
+	// 更新用户配置
 	//testUpdateUserConfig()
 	//
-	//// 获取用户配置
-	//testGetUserConfig()
-	//
-	//// 更新卡密配置
+	// 更新卡密配置
 	//testUpdateKaConfig()
 	//
-	//// 获取卡密配置
-	//testGetKaConfig()
-	//
 	//fmt.Println("==================== 程序管理模块 ====================")
-	//// 获取程序详情
-	//testGetProgramDetail()
+	// 获取程序详情
+	testGetProgramDetail()
 	//
 	//// 获取服务器时间
 	//testGetServerTime()
@@ -132,11 +126,11 @@ func testGetCaptcha() {
 func testPwdLogin() {
 	fmt.Println(">>> 开始测试密码登录...")
 	loginReq := kauth.PwdLoginRequest{
-		LoginName:   "testuser",
-		Password:    "password123",
-		CaptchaCode: "1234",
-		CaptchaUuid: "uuid-12345",
-		DeviceId:    "device_12345",
+		LoginName:   "user_1",
+		Password:    "user_1",
+		CaptchaCode: "",
+		CaptchaUuid: "",
+		DeviceId:    "device_12345", //当前设备 ID，开发者自行获取，因为 go 语言可能运行在不同的环境中，方法不一
 	}
 
 	loginResp, resp, err := client.PwdLogin(loginReq)
@@ -144,7 +138,7 @@ func testPwdLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%s),  %s\n", loginResp.NickName, loginResp.UserID, resp.Msg)
 	fmt.Println()
 }
 
@@ -152,8 +146,8 @@ func testPwdLogin() {
 func testKaLogin() {
 	fmt.Println(">>> 开始测试卡密登录...")
 	loginReq := kauth.LoginRequest{
-		KaPwd:    "t0esv8d3",     // 卡密
-		DeviceId: "device_12345", // 设备ID
+		KaPwd:    "14vg1itw",   // 卡密
+		DeviceId: "device_133", // 设备ID，开发者自行获取，因为 go 语言运行的环境不同 方法不一
 	}
 
 	loginResp, resp, err := client.KaLogin(loginReq)
@@ -161,7 +155,7 @@ func testKaLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserID, resp.Msg)
 	fmt.Println()
 }
 
@@ -183,27 +177,35 @@ func testTrialLogin() {
 
 // testGetUserInfo 获取用户信息
 func testGetUserInfo() {
-	fmt.Println(">>> 开始测试获取用户信息...")
-	userInfo, _, err := client.GetUserInfo()
-	if err != nil {
-		fmt.Printf("获取用户信息失败: %v\n", err)
-		return
+	println("开始模拟登录")
+	loginReq := kauth.LoginRequest{
+		KaPwd:    "14vg1itw",   // 卡密
+		DeviceId: "device_133", // 设备ID，开发者自行获取，因为 go 语言运行的环境不同 方法不一
 	}
-	fmt.Printf("用户信息: 用户ID=%s, 到期时间=%s, 剩余点数=%d, 类型=%s, 试用=%t\n",
-		userInfo.UserId, userInfo.ServerExpireTime, userInfo.ServerRemainNum, userInfo.ServerType, userInfo.Trial)
-	fmt.Println()
+	_, resp, _ := client.KaLogin(loginReq)
+	if resp.Code == 200 {
+		fmt.Println(">>> 开始测试获取用户信息...")
+		userInfo, _, err := client.GetUserInfo()
+		if err != nil {
+			fmt.Printf("获取用户信息失败: %v\n", err)
+			return
+		}
+		fmt.Printf("用户信息: 用户ID=%s, 到期时间=%s, 剩余点数=%d, 类型=%s, 试用=%t\n",
+			userInfo.UserId, userInfo.ServerExpireTime, userInfo.ServerRemainNum, userInfo.ServerType, userInfo.Trial)
+		fmt.Println()
+	}
 }
 
 // testChangePassword 修改密码
 func testChangePassword() {
 	fmt.Println(">>> 开始测试修改密码...")
 	resetReq := kauth.ResetPwdRequest{
-		LoginName:       "testuser",
-		OldPassword:     "oldpassword123",
-		NewPassword:     "newpassword456",
-		ConfirmPassword: "newpassword456",
-		CaptchaCode:     "1234",
-		CaptchaUuid:     "uuid-12345",
+		LoginName:       "user_1",
+		OldPassword:     "user_1",
+		NewPassword:     "123456",
+		ConfirmPassword: "123456",
+		CaptchaCode:     "",
+		CaptchaUuid:     "",
 	}
 
 	resp, err := client.ChangePassword(resetReq)
@@ -219,8 +221,8 @@ func testChangePassword() {
 func testRechargeKa() {
 	fmt.Println(">>> 开始测试以卡充卡...")
 	rechargeReq := kauth.KaRechargeKaReq{
-		CardPwd:         "card_pwd_123",
-		RechargeCardPwd: "recharge_card_123",
+		CardPwd:         "14vg1itw",
+		RechargeCardPwd: "8ucnl9vu",
 	}
 
 	resp, err := client.RechargeKa(rechargeReq)
@@ -236,11 +238,11 @@ func testRechargeKa() {
 func testRecharge() {
 	fmt.Println(">>> 开始测试账号充值...")
 	rechargeReq := kauth.RechargeRequest{
-		LoginName:   "testuser",
-		KaPassword:  "ka_card_pwd",
+		LoginName:   "new_user_1",
+		KaPassword:  "pqrq13fl",
 		DeviceId:    "device_12345",
-		CaptchaCode: "1234",
-		CaptchaUuid: "uuid-12345",
+		CaptchaCode: "",
+		CaptchaUuid: "",
 	}
 
 	resp, err := client.Recharge(rechargeReq)
@@ -256,8 +258,8 @@ func testRecharge() {
 func testUnbindDeviceKaPwd() {
 	fmt.Println(">>> 开始测试卡密解绑设备...")
 	unbindReq := kauth.UnbindDeviceKaPwdRequest{
-		KaPwd:    "t0esv8d3",
-		DeviceId: "device_12345",
+		KaPwd:    "14vg1itw",
+		DeviceId: "device_133",
 	}
 
 	resp, err := client.UnbindDeviceKaPwd(unbindReq)
@@ -273,10 +275,10 @@ func testUnbindDeviceKaPwd() {
 func testUnbindDevice() {
 	fmt.Println(">>> 开始测试解绑设备...")
 	unbindReq := kauth.UnbindDeviceRequest{
-		LoginName:   "kauth_test",
-		Password:    "kauth_test",
-		CaptchaCode: "1234",
-		CaptchaUuid: "a1b2c3d4e5f6g7h8i9j0",
+		LoginName:   "user_1",
+		Password:    "123456",
+		CaptchaCode: "",
+		CaptchaUuid: "",
 		DeviceId:    "device_12345",
 	}
 
@@ -305,11 +307,12 @@ func testLoginOut() {
 
 // testUpdateUserConfig 更新用户配置
 func testUpdateUserConfig() {
+	testKaLogin() //先调用登录功能
+
 	fmt.Println(">>> 开始测试更新用户配置...")
 	updateReq := kauth.UpdateCustomConfigReq{
-		Config: "dark",
+		Config: "dark", //修改用户配置为 dark
 	}
-
 	resp, err := client.UpdateUserConfig(updateReq)
 	if err != nil {
 		fmt.Printf("更新用户配置失败: %v\n", err)
@@ -317,10 +320,7 @@ func testUpdateUserConfig() {
 	}
 	fmt.Printf("更新用户配置成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
 	fmt.Println()
-}
 
-// testGetUserConfig 获取用户配置
-func testGetUserConfig() {
 	fmt.Println(">>> 开始测试获取用户配置...")
 	config, _, err := client.GetUserConfig()
 	if err != nil {
@@ -333,9 +333,11 @@ func testGetUserConfig() {
 
 // testUpdateKaConfig 更新卡密配置
 func testUpdateKaConfig() {
+	testKaLogin() //模拟先登录
+
 	fmt.Println(">>> 开始测试更新卡密配置...")
 	updateReq := kauth.UpdateCustomConfigReq{
-		Config: "value123",
+		Config: "value123", //修改卡密配置
 	}
 
 	resp, err := client.UpdateKaConfig(updateReq)
@@ -345,10 +347,7 @@ func testUpdateKaConfig() {
 	}
 	fmt.Printf("更新卡密配置成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
 	fmt.Println()
-}
 
-// testGetKaConfig 获取卡密配置
-func testGetKaConfig() {
 	fmt.Println(">>> 开始测试获取卡密配置...")
 	config, _, err := client.GetKaConfig()
 	if err != nil {
