@@ -2,7 +2,8 @@ package main
 
 import (
 	"fmt"
-	"kauth-go/kauth"
+
+	"github.com/kauth-coder/kauth-go/kauth"
 )
 
 var client *kauth.KauthApi
@@ -18,26 +19,137 @@ func init() {
 }
 
 func main() {
-	// 测试卡密登录
-	testKaLogin()
+	fmt.Println("==================== 用户认证模块 ====================")
+	// 获取验证码
+	testGetCaptcha()
 
-	// 测试获取用户信息
-	testGetUserInfo()
-
-	// 测试远程函数
-	testCallFunction()
-
-	// 测试解绑设备
-	testUnbindDevice()
-
-	// 测试心跳
-	testPong()
-
-	// 测试获取MQTT服务详情
-	testGetMqttServerDetail()
+	//// 试用登录
+	//testTrialLogin()
+	//
+	//// 密码登录
+	//testPwdLogin()
+	//
+	//// 卡密登录
+	//testKaLogin()
+	//
+	//// 获取用户信息
+	//testGetUserInfo()
+	//
+	//// 修改密码
+	//testChangePassword()
+	//
+	//// 以卡充卡
+	//testRechargeKa()
+	//
+	//// 账号充值
+	//testRecharge()
+	//
+	//// 卡密解绑设备
+	//testUnbindDeviceKaPwd()
+	//
+	//// 解绑设备
+	//testUnbindDevice()
+	//
+	//// 退出登录
+	//testLoginOut()
+	//
+	//fmt.Println("==================== 配置管理模块 ====================")
+	//// 更新用户配置
+	//testUpdateUserConfig()
+	//
+	//// 获取用户配置
+	//testGetUserConfig()
+	//
+	//// 更新卡密配置
+	//testUpdateKaConfig()
+	//
+	//// 获取卡密配置
+	//testGetKaConfig()
+	//
+	//fmt.Println("==================== 程序管理模块 ====================")
+	//// 获取程序详情
+	//testGetProgramDetail()
+	//
+	//// 获取服务器时间
+	//testGetServerTime()
+	//
+	//fmt.Println("==================== 远程控制模块 ====================")
+	//// 获取远程变量
+	//testGetRemoteVar()
+	//
+	//// 获取远程数据
+	//testGetRemoteData()
+	//
+	//// 添加远程数据
+	//testAddRemoteData()
+	//
+	//// 更新远程数据
+	//testUpdateRemoteData()
+	//
+	//// 删除远程数据
+	//testDeleteRemoteData()
+	//
+	//// 调用远程函数
+	//testCallFunction()
+	//
+	//// 获取最新脚本
+	//testGetNewestScript()
+	//
+	//// 脚本下载V2
+	//testScriptDownloadV2()
+	//
+	//// 获取MQTT服务详情
+	//testGetMqttServerDetail()
+	//
+	//fmt.Println("==================== 脚本错误模块 ====================")
+	//// 报告脚本错误
+	//testReportScriptError()
+	//
+	//fmt.Println("==================== 设备管理模块 ====================")
+	//// 卡密解绑设备(设备管理)
+	//testCardUnBindDevice()
 }
 
-// testKaLogin 测试卡密登录
+// ==================== 用户认证模块 ====================
+
+// testGetCaptcha 获取图形验证码
+func testGetCaptcha() {
+	fmt.Println(">>> 开始测试获取图形验证码...")
+	captchaReq := kauth.CaptchaRequest{
+		CaptchaUuid: "uuid-12345",
+	}
+
+	resp, _, err := client.GetCaptcha(captchaReq)
+	if err != nil {
+		fmt.Printf("获取验证码失败: %v\n", err)
+		return
+	}
+	fmt.Printf("获取验证码成功! UUID: %s\n", resp.CaptchaUuid)
+	fmt.Println()
+}
+
+// testPwdLogin 密码登录
+func testPwdLogin() {
+	fmt.Println(">>> 开始测试密码登录...")
+	loginReq := kauth.PwdLoginRequest{
+		LoginName:    "testuser",
+		Password:     "password123",
+		CaptchaCode:  "1234",
+		CaptchaUuid:  "uuid-12345",
+		DeviceId:     "device_12345",
+		PlatformType: "golang",
+	}
+
+	loginResp, resp, err := client.PwdLogin(loginReq)
+	if err != nil {
+		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
+		return
+	}
+	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserId, loginResp.Token)
+	fmt.Println()
+}
+
+// testKaLogin 卡密登录
 func testKaLogin() {
 	fmt.Println(">>> 开始测试卡密登录...")
 	loginReq := kauth.LoginRequest{
@@ -51,31 +163,28 @@ func testKaLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	// 这里可以直接访问 Token 等字段，无需类型断言
 	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserId, loginResp.Token)
 	fmt.Println()
 }
 
-// testGetMqttServerDetail 测试获取MQTT服务详情
-func testGetMqttServerDetail() {
-	fmt.Println(">>> 开始测试获取MQTT服务详情...")
-	req := kauth.MqttServerDetailRequest{
-		Id: "1999827468062515202", // 假设服务ID为1
+// testTrialLogin 试用登录
+func testTrialLogin() {
+	fmt.Println(">>> 开始测试试用登录...")
+	trialReq := kauth.TrialLoginReq{
+		DeviceId:     "device_trial_12345",
+		PlatformType: "golang",
 	}
 
-	data, resp, err := client.GetMqttServerDetail(req)
+	loginResp, resp, err := client.TrialLogin(trialReq)
 	if err != nil {
-		fmt.Printf("获取MQTT服务详情失败: %v\n", err)
-		if resp != nil {
-			fmt.Printf("原始响应: Code=%d, Msg=%s\n", resp.Code, resp.Msg)
-		}
+		fmt.Printf("试用登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("获取MQTT服务详情成功! 服务名: %s, Host: %s, Port: %d\n", data.ServiceName, data.BrokerHost, data.BrokerPort)
+	fmt.Printf("试用登录成功! 用户: %s(%s)\n", loginResp.NickName, loginResp.UserId)
 	fmt.Println()
 }
 
-// testGetUserInfo 测试获取用户信息
+// testGetUserInfo 获取用户信息
 func testGetUserInfo() {
 	fmt.Println(">>> 开始测试获取用户信息...")
 	userInfo, _, err := client.GetUserInfo()
@@ -83,14 +192,285 @@ func testGetUserInfo() {
 		fmt.Printf("获取用户信息失败: %v\n", err)
 		return
 	}
-	fmt.Printf("用户信息: 用户ID=%s, 到期时间=%s, 剩余点数=%d, 类型=%s 试用=%t \n",
+	fmt.Printf("用户信息: 用户ID=%s, 到期时间=%s, 剩余点数=%d, 类型=%s, 试用=%t\n",
 		userInfo.UserId, userInfo.ServerExpireTime, userInfo.ServerRemainNum, userInfo.ServerType, userInfo.Trial)
 	fmt.Println()
 }
 
-// testCallFunction 测试远程函数
+// testChangePassword 修改密码
+func testChangePassword() {
+	fmt.Println(">>> 开始测试修改密码...")
+	resetReq := kauth.ResetPwdRequest{
+		OldPassword: "oldpassword123",
+		NewPassword: "newpassword456",
+	}
+
+	resp, err := client.ChangePassword(resetReq)
+	if err != nil {
+		fmt.Printf("修改密码失败: %v\n", err)
+		return
+	}
+	fmt.Printf("修改密码成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testRechargeKa 以卡充卡
+func testRechargeKa() {
+	fmt.Println(">>> 开始测试以卡充卡...")
+	rechargeReq := kauth.KaRechargeKaReq{
+		RechargeKaPwd: "recharge_card_123",
+	}
+
+	resp, err := client.RechargeKa(rechargeReq)
+	if err != nil {
+		fmt.Printf("以卡充卡失败: %v\n", err)
+		return
+	}
+	fmt.Printf("以卡充卡成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testRecharge 账号充值
+func testRecharge() {
+	fmt.Println(">>> 开始测试账号充值...")
+	rechargeReq := kauth.RechargeRequest{
+		Amount:    10000, // 100.00元
+		PayMethod: "alipay",
+	}
+
+	resp, err := client.Recharge(rechargeReq)
+	if err != nil {
+		fmt.Printf("账号充值失败: %v\n", err)
+		return
+	}
+	fmt.Printf("账号充值成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testUnbindDeviceKaPwd 卡密解绑设备
+func testUnbindDeviceKaPwd() {
+	fmt.Println(">>> 开始测试卡密解绑设备...")
+	unbindReq := kauth.UnbindDeviceKaPwdRequest{
+		KaPwd:    "t0esv8d3",
+		DeviceId: "device_12345",
+	}
+
+	resp, err := client.UnbindDeviceKaPwd(unbindReq)
+	if err != nil {
+		fmt.Printf("卡密解绑设备失败: %v\n", err)
+		return
+	}
+	fmt.Printf("卡密解绑设备成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testUnbindDevice 解绑设备
+func testUnbindDevice() {
+	fmt.Println(">>> 开始测试解绑设备...")
+	unbindReq := kauth.UnbindDeviceRequest{
+		LoginName:   "kauth_test",
+		Password:    "kauth_test",
+		CaptchaCode: "1234",
+		CaptchaUuid: "a1b2c3d4e5f6g7h8i9j0",
+		DeviceId:    "device_12345",
+	}
+
+	resp, err := client.UnbindDevice(unbindReq)
+	if err != nil {
+		fmt.Printf("解绑设备失败: %v\n", err)
+		return
+	}
+	fmt.Printf("解绑设备成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testLoginOut 退出登录
+func testLoginOut() {
+	fmt.Println(">>> 开始测试退出登录...")
+	resp, err := client.LoginOut()
+	if err != nil {
+		fmt.Printf("退出登录失败: %v\n", err)
+		return
+	}
+	fmt.Printf("退出登录成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// ==================== 配置管理模块 ====================
+
+// testUpdateUserConfig 更新用户配置
+func testUpdateUserConfig() {
+	fmt.Println(">>> 开始测试更新用户配置...")
+	updateReq := kauth.UpdateCustomConfigReq{
+		ConfigKey:   "user_theme",
+		ConfigValue: "dark",
+	}
+
+	resp, err := client.UpdateUserConfig(updateReq)
+	if err != nil {
+		fmt.Printf("更新用户配置失败: %v\n", err)
+		return
+	}
+	fmt.Printf("更新用户配置成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testGetUserConfig 获取用户配置
+func testGetUserConfig() {
+	fmt.Println(">>> 开始测试获取用户配置...")
+	config, _, err := client.GetUserConfig()
+	if err != nil {
+		fmt.Printf("获取用户配置失败: %v\n", err)
+		return
+	}
+	fmt.Printf("获取用户配置成功! Key: %s, Value: %s\n", config.ConfigKey, config.ConfigValue)
+	fmt.Println()
+}
+
+// testUpdateKaConfig 更新卡密配置
+func testUpdateKaConfig() {
+	fmt.Println(">>> 开始测试更新卡密配置...")
+	updateReq := kauth.UpdateCustomConfigReq{
+		ConfigKey:   "ka_setting",
+		ConfigValue: "value123",
+	}
+
+	resp, err := client.UpdateKaConfig(updateReq)
+	if err != nil {
+		fmt.Printf("更新卡密配置失败: %v\n", err)
+		return
+	}
+	fmt.Printf("更新卡密配置成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testGetKaConfig 获取卡密配置
+func testGetKaConfig() {
+	fmt.Println(">>> 开始测试获取卡密配置...")
+	config, _, err := client.GetKaConfig()
+	if err != nil {
+		fmt.Printf("获取卡密配置失败: %v\n", err)
+		return
+	}
+	fmt.Printf("获取卡密配置成功! Key: %s, Value: %s\n", config.ConfigKey, config.ConfigValue)
+	fmt.Println()
+}
+
+// ==================== 程序管理模块 ====================
+
+// testGetProgramDetail 获取程序详情
+func testGetProgramDetail() {
+	fmt.Println(">>> 开始测试获取程序详情...")
+	detail, _, err := client.GetProgramDetail()
+	if err != nil {
+		fmt.Printf("获取程序详情失败: %v\n", err)
+		return
+	}
+	fmt.Printf("程序详情: ID=%d, 名称=%s, 版本=%s\n", detail.ProgramId, detail.ProgramName, detail.Version)
+	fmt.Println()
+}
+
+// testGetServerTime 获取服务器时间
+func testGetServerTime() {
+	fmt.Println(">>> 开始测试获取服务器时间...")
+	timeResp, _, err := client.GetServerTime()
+	if err != nil {
+		fmt.Printf("获取服务器时间失败: %v\n", err)
+		return
+	}
+	fmt.Printf("服务器时间: %s (时区: %s)\n", timeResp.Formatted, timeResp.TimeZone)
+	fmt.Println()
+}
+
+// ==================== 远程控制模块 ====================
+
+// testGetRemoteVar 获取远程变量
+func testGetRemoteVar() {
+	fmt.Println(">>> 开始测试获取远程变量...")
+	varReq := kauth.GetRemoteVarReq{
+		VarName: "server_status",
+	}
+
+	varResp, _, err := client.GetRemoteVar(varReq)
+	if err != nil {
+		fmt.Printf("获取远程变量失败: %v\n", err)
+		return
+	}
+	fmt.Printf("远程变量: %s = %s\n", varResp.VarName, varResp.VarValue)
+	fmt.Println()
+}
+
+// testGetRemoteData 获取远程数据
+func testGetRemoteData() {
+	fmt.Println(">>> 开始测试获取远程数据...")
+	dataReq := kauth.GetRemoteVarReq{
+		VarName: "user_data",
+	}
+
+	dataResp, _, err := client.GetRemoteData(dataReq)
+	if err != nil {
+		fmt.Printf("获取远程数据失败: %v\n", err)
+		return
+	}
+	fmt.Printf("远程数据: %s = %s\n", dataResp.VarName, dataResp.VarValue)
+	fmt.Println()
+}
+
+// testAddRemoteData 添加远程数据
+func testAddRemoteData() {
+	fmt.Println(">>> 开始测试添加远程数据...")
+	addReq := kauth.RemoteDataAddReq{
+		Key:   "new_key",
+		Value: "new_value",
+		TTL:   3600, // 1小时
+	}
+
+	resp, err := client.AddRemoteData(addReq)
+	if err != nil {
+		fmt.Printf("添加远程数据失败: %v\n", err)
+		return
+	}
+	fmt.Printf("添加远程数据成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testUpdateRemoteData 更新远程数据
+func testUpdateRemoteData() {
+	fmt.Println(">>> 开始测试更新远程数据...")
+	updateReq := kauth.RemoteDataUpdateReq{
+		Key:   "new_key",
+		Value: "updated_value",
+		TTL:   7200, // 2小时
+	}
+
+	resp, err := client.UpdateRemoteData(updateReq)
+	if err != nil {
+		fmt.Printf("更新远程数据失败: %v\n", err)
+		return
+	}
+	fmt.Printf("更新远程数据成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testDeleteRemoteData 删除远程数据
+func testDeleteRemoteData() {
+	fmt.Println(">>> 开始测试删除远程数据...")
+	deleteReq := kauth.RemoteDataDeleteReq{
+		Key: "new_key",
+	}
+
+	resp, err := client.DeleteRemoteData(deleteReq)
+	if err != nil {
+		fmt.Printf("删除远程数据失败: %v\n", err)
+		return
+	}
+	fmt.Printf("删除远程数据成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// testCallFunction 调用远程函数
 func testCallFunction() {
-	fmt.Println(">>> 开始测试远程函数...")
+	fmt.Println(">>> 开始测试调用远程函数...")
 	funcReq := kauth.FunctionRequest{
 		FunctionName: "lua-demo",
 		FunctionParams: []kauth.FunctionParam{
@@ -108,37 +488,89 @@ func testCallFunction() {
 	fmt.Println()
 }
 
-// testUnbindDevice 测试解绑设备
-func testUnbindDevice() {
-	fmt.Println(">>> 开始测试解绑设备...")
-	unbindReq := kauth.UnbindDeviceRequest{
-		LoginName:   "kauth_test",
-		Password:    "kauth_test",
-		CaptchaCode: "1234",
-		CaptchaUuid: "a1b2c3d4e5f6g7h8i9j0",
-		DeviceId:    "device_12345",
+// testGetNewestScript 获取最新脚本
+func testGetNewestScript() {
+	fmt.Println(">>> 开始测试获取最新脚本...")
+	scriptReq := kauth.GetNewestScriptReq{
+		ScriptName: "main-script",
 	}
 
-	resp, err := client.UnbindDevice(unbindReq)
+	scriptResp, _, err := client.GetNewestScript(scriptReq)
 	if err != nil {
-		fmt.Printf("解绑设备失败: %v\n", err)
-		if resp != nil {
-			fmt.Printf("原始响应: Code=%d, Msg=%s\n", resp.Code, resp.Msg)
-		}
+		fmt.Printf("获取最新脚本失败: %v\n", err)
 		return
 	}
-	fmt.Println("解绑设备成功!")
+	fmt.Printf("脚本信息: ID=%s, 名称=%s, 版本=%s, 更新时间=%s\n",
+		scriptResp.ScriptId, scriptResp.ScriptName, scriptResp.Version, scriptResp.UpdateTime)
 	fmt.Println()
 }
 
-// testPong 测试心跳
-func testPong() {
-	fmt.Println(">>> 开始测试心跳...")
-	resp, err := client.Pong()
+// testScriptDownloadV2 脚本下载V2
+func testScriptDownloadV2() {
+	fmt.Println(">>> 开始测试脚本下载V2...")
+	downloadReq := kauth.ScriptDownloadReq{
+		ScriptName: "main-script",
+		Version:    "1.0.0",
+	}
+
+	downloadResp, _, err := client.ScriptDownloadV2(downloadReq)
 	if err != nil {
-		fmt.Printf("心跳失败: %v\n", err)
+		fmt.Printf("脚本下载失败: %v\n", err)
 		return
 	}
-	fmt.Printf("心跳成功! (Msg: %s)\n", resp.Msg)
+	fmt.Printf("脚本下载成功! ID=%s, 名称=%s, MD5=%s\n",
+		downloadResp.ScriptId, downloadResp.ScriptName, downloadResp.Md5)
+	fmt.Println()
+}
+
+// testGetMqttServerDetail 获取MQTT服务详情
+func testGetMqttServerDetail() {
+	fmt.Println(">>> 开始测试获取MQTT服务详情...")
+	req := kauth.MqttServerDetailRequest{
+		Id: "1999827468062515202",
+	}
+
+	data, _, err := client.GetMqttServerDetail(req)
+	if err != nil {
+		fmt.Printf("获取MQTT服务详情失败: %v\n", err)
+		return
+	}
+	fmt.Printf("MQTT服务详情: 名称=%s, Host=%s, Port=%d\n", data.ServiceName, data.BrokerHost, data.BrokerPort)
+	fmt.Println()
+}
+
+// ==================== 脚本错误模块 ====================
+
+// testReportScriptError 报告脚本错误
+func testReportScriptError() {
+	fmt.Println(">>> 开始测试报告脚本错误...")
+	errorReq := kauth.ConsumerProgramScriptErrorReportReq{
+		ScriptName:    "main-script",
+		ErrorMessage:  "Variable not defined",
+		ErrorStackStr: "line 10: undefined variable",
+		ErrorType:     "RuntimeError",
+		DeviceId:      "device_12345",
+	}
+
+	resp, err := client.ReportScriptError(errorReq)
+	if err != nil {
+		fmt.Printf("报告脚本错误失败: %v\n", err)
+		return
+	}
+	fmt.Printf("报告脚本错误成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
+	fmt.Println()
+}
+
+// ==================== 设备管理模块 ====================
+
+// testCardUnBindDevice 卡密解绑设备(设备管理)
+func testCardUnBindDevice() {
+	fmt.Println(">>> 开始测试卡密解绑设备(设备管理)...")
+	resp, err := client.CardUnBindDevice()
+	if err != nil {
+		fmt.Printf("卡密解绑设备失败: %v\n", err)
+		return
+	}
+	fmt.Printf("卡密解绑设备成功! (Code: %d, Msg: %s)\n", resp.Code, resp.Msg)
 	fmt.Println()
 }
