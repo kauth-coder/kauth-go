@@ -184,7 +184,7 @@ type GetCustomConfigResp struct {
 
 // ProgramDetailResponse 程序详情响应
 type ProgramDetailResponse struct {
-	ProgramId          int64                `json:"programId"`          // 程序唯一标识
+	ProgramId          string               `json:"programId"`          // 程序唯一标识
 	Name               string               `json:"name"`               // 程序名称
 	ForceUpdateDict    bool                 `json:"forceUpdateDict"`    // 是否开启强制更新
 	Status             string               `json:"status"`             // 程序状态
@@ -204,8 +204,8 @@ type ProgrameVersionInfo struct {
 // ServerTimeResp 服务器时间响应
 type ServerTimeResp struct {
 	ServerTimeStr  string `json:"serverTimeStr"`  // 服务器时间字符串格式 yyyy-MM-dd HH:mm:ss
-	ServerTimeMill int64  `json:"serverTimeMill"` // 服务器时间戳（毫秒）
-	ServerTimeSec  int64  `json:"serverTimeSec"`  // 服务器时间戳（秒）
+	ServerTimeMill string `json:"serverTimeMill"` // 服务器时间戳（毫秒）
+	ServerTimeSec  string `json:"serverTimeSec"`  // 服务器时间戳（秒）
 }
 
 // ==================== 脚本错误模块 ====================

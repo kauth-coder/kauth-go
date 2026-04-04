@@ -1,8 +1,8 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-
 	"github.com/kauth-coder/kauth-go/kauth"
 )
 
@@ -62,42 +62,37 @@ func main() {
 	//
 	//fmt.Println("==================== 程序管理模块 ====================")
 	// 获取程序详情
-	testGetProgramDetail()
+	//testGetProgramDetail()
 	//
-	//// 获取服务器时间
+	// 获取服务器时间
 	//testGetServerTime()
 	//
 	//fmt.Println("==================== 远程控制模块 ====================")
-	//// 获取远程变量
+	// 获取远程变量
 	//testGetRemoteVar()
 	//
-	//// 获取远程数据
+	// 获取远程数据
 	//testGetRemoteData()
 	//
-	//// 添加远程数据
+	// 添加远程数据
 	//testAddRemoteData()
 	//
-	//// 更新远程数据
+	// 更新远程数据
 	//testUpdateRemoteData()
 	//
-	//// 删除远程数据
+	// 删除远程数据
 	//testDeleteRemoteData()
 	//
-	//// 调用远程函数
+	// 调用远程函数
 	//testCallFunction()
 	//
-	//// 获取最新脚本
+	// 获取最新脚本 可以用来放 txt 文本、二进制等其他文件 或者懒人精灵平台等用来放远程的 lua 脚本
 	//testGetNewestScript()
 	//
-	//// 脚本下载V2
-	//testScriptDownloadV2()
-	//
-	//// 获取MQTT服务详情
-	//testGetMqttServerDetail()
 	//
 	//fmt.Println("==================== 脚本错误模块 ====================")
-	//// 报告脚本错误
-	//testReportScriptError()
+	// 报告脚本错误
+	testReportScriptError()
 	//
 	//fmt.Println("==================== 设备管理模块 ====================")
 	//// 卡密解绑设备(设备管理)
@@ -368,7 +363,8 @@ func testGetProgramDetail() {
 		fmt.Printf("获取程序详情失败: %v\n", err)
 		return
 	}
-	fmt.Printf("程序详情: ID=%d, 名称=%s, 状态=%s\n", detail.ProgramId, detail.Name, detail.Status)
+	jsonBytes, _ := json.MarshalIndent(detail, "", "  ")
+	fmt.Printf("%s\n", jsonBytes)
 	fmt.Println()
 }
 
@@ -380,7 +376,7 @@ func testGetServerTime() {
 		fmt.Printf("获取服务器时间失败: %v\n", err)
 		return
 	}
-	fmt.Printf("服务器时间: %s (TimeStamp: %d)\n", timeResp.ServerTimeStr, timeResp.ServerTimeMill)
+	fmt.Printf("服务器时间: %s (TimeStamp: %s)\n", timeResp.ServerTimeStr, timeResp.ServerTimeMill)
 	fmt.Println()
 }
 
@@ -390,7 +386,7 @@ func testGetServerTime() {
 func testGetRemoteVar() {
 	fmt.Println(">>> 开始测试获取远程变量...")
 	varReq := kauth.GetRemoteVarReq{
-		Key: "server_status",
+		Key: "key_2",
 	}
 
 	varResp, _, err := client.GetRemoteVar(varReq)
@@ -406,7 +402,7 @@ func testGetRemoteVar() {
 func testGetRemoteData() {
 	fmt.Println(">>> 开始测试获取远程数据...")
 	dataReq := kauth.GetRemoteVarReq{
-		Key: "user_data",
+		Key: "data",
 	}
 
 	dataResp, _, err := client.GetRemoteData(dataReq)
@@ -420,6 +416,8 @@ func testGetRemoteData() {
 
 // testAddRemoteData 添加远程数据
 func testAddRemoteData() {
+	testKaLogin() //模拟先登录
+
 	fmt.Println(">>> 开始测试添加远程数据...")
 	addReq := kauth.RemoteDataAddReq{
 		Key:   "new_key",
@@ -437,6 +435,8 @@ func testAddRemoteData() {
 
 // testUpdateRemoteData 更新远程数据
 func testUpdateRemoteData() {
+	testKaLogin() //模拟先登录
+
 	fmt.Println(">>> 开始测试更新远程数据...")
 	updateReq := kauth.RemoteDataUpdateReq{
 		Key:   "new_key",
@@ -454,6 +454,8 @@ func testUpdateRemoteData() {
 
 // testDeleteRemoteData 删除远程数据
 func testDeleteRemoteData() {
+	testKaLogin() //模拟先登录
+
 	fmt.Println(">>> 开始测试删除远程数据...")
 	deleteReq := kauth.RemoteDataDeleteReq{
 		Key: "new_key",
@@ -468,17 +470,25 @@ func testDeleteRemoteData() {
 	fmt.Println()
 }
 
-// testCallFunction 调用远程函数
+// testCallFunction 调用远程函数 支持 lua、js 远程函数
 func testCallFunction() {
-	fmt.Println(">>> 开始测试调用远程函数...")
+	testKaLogin() // 先模拟卡密登录
+	/**
+	js函数示例代码如下 声明一个calculate计算函数 ，然后调用calculate函数传递param1、param2两个变量 注意最后一行不用写 return：
+	function calculate(a, b) {
+	  // 在这里编写你的逻辑
+	  return a + b;
+	}
+	calculate(param1,param2)
+	*/
+	fmt.Println(">>> 开始测试调用JS远程函数...")
 	funcReq := kauth.CallFunctionReq{
-		FunctionName: "lua-demo",
+		FunctionName: "function_1",
 		FunctionParams: []kauth.CallFunctionParamsReq{
 			{ParamName: "param1", ParamValue: "2"},
 			{ParamName: "param2", ParamValue: "5"},
 		},
 	}
-
 	funcResp, _, err := client.CallFunction(funcReq)
 	if err != nil {
 		fmt.Printf("调用函数失败: %v\n", err)
@@ -486,55 +496,58 @@ func testCallFunction() {
 	}
 	fmt.Printf("调用函数响应: %s\n", funcResp.Result)
 	fmt.Println()
+
+	/**
+	lua 函数示例代码如下 第一行要用--lua 开始，不然服务器默认会当 js 执行 下面这三行一个很简单的 lua 脚本 将两个变量相乘
+	--lua
+	local result = param1 * param2
+	return result
+	*/
+	fmt.Println(">>> 开始测试调用Lua远程函数...")
+	funcReq = kauth.CallFunctionReq{
+		FunctionName: "lua-demo",
+		FunctionParams: []kauth.CallFunctionParamsReq{
+			{ParamName: "param1", ParamValue: "2"},
+			{ParamName: "param2", ParamValue: "5"},
+		},
+	}
+	funcResp, _, err = client.CallFunction(funcReq)
+	if err != nil {
+		fmt.Printf("调用函数失败: %v\n", err)
+		return
+	}
+	fmt.Printf("调用函数响应: %s\n", funcResp.Result)
+	fmt.Println()
+
 }
 
 // testGetNewestScript 获取最新脚本
 func testGetNewestScript() {
 	fmt.Println(">>> 开始测试获取最新脚本...")
 	scriptReq := kauth.GetNewestScriptReq{
-		ScriptName: "main-script",
+		ScriptName: "my_script",
 	}
-
 	scriptResp, _, err := client.GetNewestScript(scriptReq)
 	if err != nil {
 		fmt.Printf("获取最新脚本失败: %v\n", err)
 		return
 	}
-	fmt.Printf("脚本信息: 名称=%s, 版本=%s, 类型=%s, 発布时间=%s\n",
+	fmt.Printf("脚本信息: 名称=%s, 版本=%s, 类型=%s, 发布时间=%s\n",
 		scriptResp.ScriptName, scriptResp.VersionNumber, scriptResp.ScriptType, scriptResp.ScriptReleaseTime)
 	fmt.Println()
-}
 
-// testScriptDownloadV2 脚本下载V2
-func testScriptDownloadV2() {
-	fmt.Println(">>> 开始测试脚本下载V2...")
+	fmt.Println(">>> 获取脚本下载地址...")
 	downloadReq := kauth.ScriptDownloadReq{
-		ScriptName:    "main-script",
-		VersionNumber: "1.0.0",
+		ScriptName:    scriptResp.ScriptName,
+		VersionNumber: scriptResp.VersionNumber,
 	}
 
 	downloadResp, _, err := client.ScriptDownloadV2(downloadReq)
 	if err != nil {
-		fmt.Printf("脚本下载失败: %v\n", err)
+		fmt.Printf("获取地址失败: %v\n", err)
 		return
 	}
-	fmt.Printf("脚本下载成功! 下载地址=%s\n", downloadResp.DownloadUrl)
-	fmt.Println()
-}
-
-// testGetMqttServerDetail 获取MQTT服务详情
-func testGetMqttServerDetail() {
-	fmt.Println(">>> 开始测试获取MQTT服务详情...")
-	req := kauth.MqttServerDetailRequest{
-		Id: "1999827468062515202",
-	}
-
-	data, _, err := client.GetMqttServerDetail(req)
-	if err != nil {
-		fmt.Printf("获取MQTT服务详情失败: %v\n", err)
-		return
-	}
-	fmt.Printf("MQTT服务详情: 名称=%s, Host=%s, Port=%d\n", data.ServiceName, data.BrokerHost, data.BrokerPort)
+	fmt.Printf("获取地址成功! 下载地址=%s\n", downloadResp.DownloadUrl)
 	fmt.Println()
 }
 

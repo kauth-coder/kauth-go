@@ -240,8 +240,3 @@ func (api *KauthApi) GetNewestScript(req GetNewestScriptReq) (*GetNewestScriptRe
 func (api *KauthApi) ScriptDownloadV2(req ScriptDownloadReq) (*RemoteScriptDownloadResp, *Response, error) {
 	return Request[RemoteScriptDownloadResp](api, "/api/consumer/remote/getScriptDownloadv2", req)
 }
-
-// GetMqttServerDetail 获取MQTT服务详情
-func (api *KauthApi) GetMqttServerDetail(req MqttServerDetailRequest) (*MqttServerDetailResponse, *Response, error) {
-	return Request[MqttServerDetailResponse](api, "/api/consumer/cloud/monitor/serverDetail", req)
-}
