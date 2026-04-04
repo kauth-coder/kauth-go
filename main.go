@@ -21,10 +21,10 @@ func init() {
 func main() {
 	fmt.Println("==================== 用户认证模块 ====================")
 	// 获取验证码
-	testGetCaptcha()
+	//testGetCaptcha()
 
-	//// 试用登录
-	//testTrialLogin()
+	// 试用登录
+	testTrialLogin()
 	//
 	//// 密码登录
 	//testPwdLogin()
@@ -124,7 +124,7 @@ func testGetCaptcha() {
 		fmt.Printf("获取验证码失败: %v\n", err)
 		return
 	}
-	fmt.Printf("获取验证码成功! UUID: %s\n", resp.UUID)
+	fmt.Printf("获取验证码成功! UUID: %s\n图形验证码(base64):%s", resp.UUID, resp.CaptchaBase64)
 	fmt.Println()
 }
 
@@ -144,7 +144,7 @@ func testPwdLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%d), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
 	fmt.Println()
 }
 
@@ -161,7 +161,7 @@ func testKaLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%d), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
 	fmt.Println()
 }
 
@@ -169,15 +169,15 @@ func testKaLogin() {
 func testTrialLogin() {
 	fmt.Println(">>> 开始测试试用登录...")
 	trialReq := kauth.TrialLoginReq{
-		DeviceId: "device_trial_12345",
+		//注意设备 ID 需要自己获取 ，因为可能会运行在不同的环境中、懒人、autogo 等等不同的平台 他们的规则都不一样
+		DeviceId: "device_trial_6",
 	}
-
 	loginResp, resp, err := client.TrialLogin(trialReq)
 	if err != nil {
 		fmt.Printf("试用登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("试用登录成功! 用户: %s(%d)\n", loginResp.NickName, loginResp.UserID)
+	fmt.Printf("试用登录成功! 用户: %s(%s)\n%s", loginResp.NickName, loginResp.UserID, resp.Msg)
 	fmt.Println()
 }
 

@@ -11,10 +11,10 @@ type LoginRequest struct {
 
 // LoginResponse 登录响应数据
 type LoginResponse struct {
-	UserID       int64  `json:"userId"`       // 用户ID
+	UserID       string `json:"userId"`       // 用户ID
 	NickName     string `json:"nickName"`     // 用户昵称
 	Token        string `json:"token"`        // 登录令牌
-	PongInterval int64  `json:"pongInterval"` // 心跳间隔(毫秒)
+	PongInterval string `json:"pongInterval"` // 心跳间隔(毫秒)
 }
 
 // UserInfoResponse 用户信息响应数据
