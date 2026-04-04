@@ -2,6 +2,8 @@
 
 Go 语言版本的网络验证客户端 SDK，支持卡密登录、账号登录、试用登录、远程控制、脚本管理等功能。
 
+**支持平台：懒人精灵、AutoGo 等 Go 语言运行环境**
+
 官网: https://kauth.cn
 
 ## 快速开始
@@ -35,7 +37,7 @@ func init() {
     }
     client = kauth.NewKauthApi(config, kauth.SignTypeRSA)
 
-    // 设备 ID 根据实际运行环境获取（PC端、懒人工具箱、Auto.js等）
+    // 设备 ID 根据实际运行环境获取（PC端、懒人精灵等）
     loginReq := kauth.LoginRequest{
         KaPwd:    "your_card_password",   // 替换为你的卡密
         DeviceId: "your_device_id",       // 替换为你的设备ID
