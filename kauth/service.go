@@ -1,5 +1,28 @@
 package kauth
 
+import (
+	"crypto/rand"
+	"fmt"
+)
+
+// GenerateUUID 生成 UUID v4
+func GenerateUUID() string {
+	uuid := make([]byte, 16)
+	rand.Read(uuid)
+
+	// 设置版本号 (4) 和变体位 (10xx)
+	uuid[6] = (uuid[6] & 0x0f) | 0x40 // 版本4
+	uuid[8] = (uuid[8] & 0x3f) | 0x80 // 变体10xx
+
+	return formatUUID(uuid)
+}
+
+// formatUUID 将字节数组格式化为标准 UUID 字符串
+func formatUUID(uuid []byte) string {
+	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x",
+		uuid[0:4], uuid[4:6], uuid[6:8], uuid[8:10], uuid[10:16])
+}
+
 // ==================== 用户认证模块 ====================
 
 // GetCaptcha 获取图形验证码

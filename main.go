@@ -116,7 +116,7 @@ func main() {
 func testGetCaptcha() {
 	fmt.Println(">>> 开始测试获取图形验证码...")
 	captchaReq := kauth.CaptchaRequest{
-		UUID: "uuid-12345",
+		UUID: kauth.GenerateUUID(),
 	}
 
 	resp, _, err := client.GetCaptcha(captchaReq)
