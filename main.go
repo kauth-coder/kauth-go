@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+
 	"github.com/kauth-coder/kauth-go/kauth"
 )
 
@@ -92,11 +93,11 @@ func main() {
 	//
 	//fmt.Println("==================== 脚本错误模块 ====================")
 	// 报告脚本错误
-	testReportScriptError()
+	//testReportScriptError()
 	//
 	//fmt.Println("==================== 设备管理模块 ====================")
-	//// 卡密解绑设备(设备管理)
-	//testCardUnBindDevice()
+	// 卡密解绑设备(设备管理)
+	testCardUnBindDevice()
 }
 
 // ==================== 用户认证模块 ====================
@@ -553,7 +554,7 @@ func testGetNewestScript() {
 
 // ==================== 脚本错误模块 ====================
 
-// testReportScriptError 报告脚本错误
+// testReportScriptError 报告脚本错误   ，因为 go 语言中没有try功能，所以该功能在 go 语言中好像没啥卵用
 func testReportScriptError() {
 	fmt.Println(">>> 开始测试报告脚本错误...")
 	errorReq := kauth.ConsumerProgramScriptErrorReportReq{
