@@ -116,7 +116,7 @@ func main() {
 func testGetCaptcha() {
 	fmt.Println(">>> 开始测试获取图形验证码...")
 	captchaReq := kauth.CaptchaRequest{
-		CaptchaUuid: "uuid-12345",
+		UUID: "uuid-12345",
 	}
 
 	resp, _, err := client.GetCaptcha(captchaReq)
@@ -124,7 +124,7 @@ func testGetCaptcha() {
 		fmt.Printf("获取验证码失败: %v\n", err)
 		return
 	}
-	fmt.Printf("获取验证码成功! UUID: %s\n", resp.CaptchaUuid)
+	fmt.Printf("获取验证码成功! UUID: %s\n", resp.UUID)
 	fmt.Println()
 }
 
@@ -132,12 +132,11 @@ func testGetCaptcha() {
 func testPwdLogin() {
 	fmt.Println(">>> 开始测试密码登录...")
 	loginReq := kauth.PwdLoginRequest{
-		LoginName:    "testuser",
-		Password:     "password123",
-		CaptchaCode:  "1234",
-		CaptchaUuid:  "uuid-12345",
-		DeviceId:     "device_12345",
-		PlatformType: "golang",
+		LoginName:   "testuser",
+		Password:    "password123",
+		CaptchaCode: "1234",
+		CaptchaUuid: "uuid-12345",
+		DeviceId:    "device_12345",
 	}
 
 	loginResp, resp, err := client.PwdLogin(loginReq)
@@ -145,7 +144,7 @@ func testPwdLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserId, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%d), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
 	fmt.Println()
 }
 
@@ -153,9 +152,8 @@ func testPwdLogin() {
 func testKaLogin() {
 	fmt.Println(">>> 开始测试卡密登录...")
 	loginReq := kauth.LoginRequest{
-		KaPwd:        "t0esv8d3",     // 卡密
-		DeviceId:     "device_12345", // 设备ID
-		PlatformType: "golang",       // 平台类型
+		KaPwd:    "t0esv8d3",     // 卡密
+		DeviceId: "device_12345", // 设备ID
 	}
 
 	loginResp, resp, err := client.KaLogin(loginReq)
@@ -163,7 +161,7 @@ func testKaLogin() {
 		fmt.Printf("登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("登录成功! 用户: %s(%s), Token: %s\n", loginResp.NickName, loginResp.UserId, loginResp.Token)
+	fmt.Printf("登录成功! 用户: %s(%d), Token: %s\n", loginResp.NickName, loginResp.UserID, loginResp.Token)
 	fmt.Println()
 }
 
@@ -171,8 +169,7 @@ func testKaLogin() {
 func testTrialLogin() {
 	fmt.Println(">>> 开始测试试用登录...")
 	trialReq := kauth.TrialLoginReq{
-		DeviceId:     "device_trial_12345",
-		PlatformType: "golang",
+		DeviceId: "device_trial_12345",
 	}
 
 	loginResp, resp, err := client.TrialLogin(trialReq)
@@ -180,7 +177,7 @@ func testTrialLogin() {
 		fmt.Printf("试用登录失败: %v (Code: %d, Msg: %s)\n", err, resp.Code, resp.Msg)
 		return
 	}
-	fmt.Printf("试用登录成功! 用户: %s(%s)\n", loginResp.NickName, loginResp.UserId)
+	fmt.Printf("试用登录成功! 用户: %s(%d)\n", loginResp.NickName, loginResp.UserID)
 	fmt.Println()
 }
 
@@ -201,8 +198,12 @@ func testGetUserInfo() {
 func testChangePassword() {
 	fmt.Println(">>> 开始测试修改密码...")
 	resetReq := kauth.ResetPwdRequest{
-		OldPassword: "oldpassword123",
-		NewPassword: "newpassword456",
+		LoginName:       "testuser",
+		OldPassword:     "oldpassword123",
+		NewPassword:     "newpassword456",
+		ConfirmPassword: "newpassword456",
+		CaptchaCode:     "1234",
+		CaptchaUuid:     "uuid-12345",
 	}
 
 	resp, err := client.ChangePassword(resetReq)
@@ -218,7 +219,8 @@ func testChangePassword() {
 func testRechargeKa() {
 	fmt.Println(">>> 开始测试以卡充卡...")
 	rechargeReq := kauth.KaRechargeKaReq{
-		RechargeKaPwd: "recharge_card_123",
+		CardPwd:         "card_pwd_123",
+		RechargeCardPwd: "recharge_card_123",
 	}
 
 	resp, err := client.RechargeKa(rechargeReq)
@@ -234,8 +236,11 @@ func testRechargeKa() {
 func testRecharge() {
 	fmt.Println(">>> 开始测试账号充值...")
 	rechargeReq := kauth.RechargeRequest{
-		Amount:    10000, // 100.00元
-		PayMethod: "alipay",
+		LoginName:   "testuser",
+		KaPassword:  "ka_card_pwd",
+		DeviceId:    "device_12345",
+		CaptchaCode: "1234",
+		CaptchaUuid: "uuid-12345",
 	}
 
 	resp, err := client.Recharge(rechargeReq)
@@ -302,8 +307,7 @@ func testLoginOut() {
 func testUpdateUserConfig() {
 	fmt.Println(">>> 开始测试更新用户配置...")
 	updateReq := kauth.UpdateCustomConfigReq{
-		ConfigKey:   "user_theme",
-		ConfigValue: "dark",
+		Config: "dark",
 	}
 
 	resp, err := client.UpdateUserConfig(updateReq)
@@ -323,7 +327,7 @@ func testGetUserConfig() {
 		fmt.Printf("获取用户配置失败: %v\n", err)
 		return
 	}
-	fmt.Printf("获取用户配置成功! Key: %s, Value: %s\n", config.ConfigKey, config.ConfigValue)
+	fmt.Printf("获取用户配置成功! Config: %s\n", config.Config)
 	fmt.Println()
 }
 
@@ -331,8 +335,7 @@ func testGetUserConfig() {
 func testUpdateKaConfig() {
 	fmt.Println(">>> 开始测试更新卡密配置...")
 	updateReq := kauth.UpdateCustomConfigReq{
-		ConfigKey:   "ka_setting",
-		ConfigValue: "value123",
+		Config: "value123",
 	}
 
 	resp, err := client.UpdateKaConfig(updateReq)
@@ -352,7 +355,7 @@ func testGetKaConfig() {
 		fmt.Printf("获取卡密配置失败: %v\n", err)
 		return
 	}
-	fmt.Printf("获取卡密配置成功! Key: %s, Value: %s\n", config.ConfigKey, config.ConfigValue)
+	fmt.Printf("获取卡密配置成功! Config: %s\n", config.Config)
 	fmt.Println()
 }
 
@@ -366,7 +369,7 @@ func testGetProgramDetail() {
 		fmt.Printf("获取程序详情失败: %v\n", err)
 		return
 	}
-	fmt.Printf("程序详情: ID=%d, 名称=%s, 版本=%s\n", detail.ProgramId, detail.ProgramName, detail.Version)
+	fmt.Printf("程序详情: ID=%d, 名称=%s, 状态=%s\n", detail.ProgramId, detail.Name, detail.Status)
 	fmt.Println()
 }
 
@@ -378,7 +381,7 @@ func testGetServerTime() {
 		fmt.Printf("获取服务器时间失败: %v\n", err)
 		return
 	}
-	fmt.Printf("服务器时间: %s (时区: %s)\n", timeResp.Formatted, timeResp.TimeZone)
+	fmt.Printf("服务器时间: %s (TimeStamp: %d)\n", timeResp.ServerTimeStr, timeResp.ServerTimeMill)
 	fmt.Println()
 }
 
@@ -388,7 +391,7 @@ func testGetServerTime() {
 func testGetRemoteVar() {
 	fmt.Println(">>> 开始测试获取远程变量...")
 	varReq := kauth.GetRemoteVarReq{
-		VarName: "server_status",
+		Key: "server_status",
 	}
 
 	varResp, _, err := client.GetRemoteVar(varReq)
@@ -396,7 +399,7 @@ func testGetRemoteVar() {
 		fmt.Printf("获取远程变量失败: %v\n", err)
 		return
 	}
-	fmt.Printf("远程变量: %s = %s\n", varResp.VarName, varResp.VarValue)
+	fmt.Printf("远程变量值: %s\n", varResp.Value)
 	fmt.Println()
 }
 
@@ -404,7 +407,7 @@ func testGetRemoteVar() {
 func testGetRemoteData() {
 	fmt.Println(">>> 开始测试获取远程数据...")
 	dataReq := kauth.GetRemoteVarReq{
-		VarName: "user_data",
+		Key: "user_data",
 	}
 
 	dataResp, _, err := client.GetRemoteData(dataReq)
@@ -412,7 +415,7 @@ func testGetRemoteData() {
 		fmt.Printf("获取远程数据失败: %v\n", err)
 		return
 	}
-	fmt.Printf("远程数据: %s = %s\n", dataResp.VarName, dataResp.VarValue)
+	fmt.Printf("远程数据值: %s\n", dataResp.Value)
 	fmt.Println()
 }
 
@@ -422,7 +425,6 @@ func testAddRemoteData() {
 	addReq := kauth.RemoteDataAddReq{
 		Key:   "new_key",
 		Value: "new_value",
-		TTL:   3600, // 1小时
 	}
 
 	resp, err := client.AddRemoteData(addReq)
@@ -440,7 +442,6 @@ func testUpdateRemoteData() {
 	updateReq := kauth.RemoteDataUpdateReq{
 		Key:   "new_key",
 		Value: "updated_value",
-		TTL:   7200, // 2小时
 	}
 
 	resp, err := client.UpdateRemoteData(updateReq)
@@ -471,9 +472,9 @@ func testDeleteRemoteData() {
 // testCallFunction 调用远程函数
 func testCallFunction() {
 	fmt.Println(">>> 开始测试调用远程函数...")
-	funcReq := kauth.FunctionRequest{
+	funcReq := kauth.CallFunctionReq{
 		FunctionName: "lua-demo",
-		FunctionParams: []kauth.FunctionParam{
+		FunctionParams: []kauth.CallFunctionParamsReq{
 			{ParamName: "param1", ParamValue: "2"},
 			{ParamName: "param2", ParamValue: "5"},
 		},
@@ -484,7 +485,7 @@ func testCallFunction() {
 		fmt.Printf("调用函数失败: %v\n", err)
 		return
 	}
-	fmt.Printf("调用函数响应: %+v\n", funcResp)
+	fmt.Printf("调用函数响应: %s\n", funcResp.Result)
 	fmt.Println()
 }
 
@@ -500,8 +501,8 @@ func testGetNewestScript() {
 		fmt.Printf("获取最新脚本失败: %v\n", err)
 		return
 	}
-	fmt.Printf("脚本信息: ID=%s, 名称=%s, 版本=%s, 更新时间=%s\n",
-		scriptResp.ScriptId, scriptResp.ScriptName, scriptResp.Version, scriptResp.UpdateTime)
+	fmt.Printf("脚本信息: 名称=%s, 版本=%s, 类型=%s, 発布时间=%s\n",
+		scriptResp.ScriptName, scriptResp.VersionNumber, scriptResp.ScriptType, scriptResp.ScriptReleaseTime)
 	fmt.Println()
 }
 
@@ -509,8 +510,8 @@ func testGetNewestScript() {
 func testScriptDownloadV2() {
 	fmt.Println(">>> 开始测试脚本下载V2...")
 	downloadReq := kauth.ScriptDownloadReq{
-		ScriptName: "main-script",
-		Version:    "1.0.0",
+		ScriptName:    "main-script",
+		VersionNumber: "1.0.0",
 	}
 
 	downloadResp, _, err := client.ScriptDownloadV2(downloadReq)
@@ -518,8 +519,7 @@ func testScriptDownloadV2() {
 		fmt.Printf("脚本下载失败: %v\n", err)
 		return
 	}
-	fmt.Printf("脚本下载成功! ID=%s, 名称=%s, MD5=%s\n",
-		downloadResp.ScriptId, downloadResp.ScriptName, downloadResp.Md5)
+	fmt.Printf("脚本下载成功! 下载地址=%s\n", downloadResp.DownloadUrl)
 	fmt.Println()
 }
 
@@ -545,11 +545,13 @@ func testGetMqttServerDetail() {
 func testReportScriptError() {
 	fmt.Println(">>> 开始测试报告脚本错误...")
 	errorReq := kauth.ConsumerProgramScriptErrorReportReq{
-		ScriptName:    "main-script",
-		ErrorMessage:  "Variable not defined",
-		ErrorStackStr: "line 10: undefined variable",
-		ErrorType:     "RuntimeError",
-		DeviceId:      "device_12345",
+		ScriptName:   "main-script",
+		ErrorMessage: "Variable not defined",
+		StackTrace:   "line 10: undefined variable",
+		Line:         10,
+		OS:           "Windows",
+		OSVersion:    "10.0.19041",
+		DeviceId:     "device_12345",
 	}
 
 	resp, err := client.ReportScriptError(errorReq)

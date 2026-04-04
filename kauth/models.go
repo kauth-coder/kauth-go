@@ -11,10 +11,10 @@ type LoginRequest struct {
 
 // LoginResponse 登录响应数据
 type LoginResponse struct {
-	UserId       string `json:"userId"`       // 用户ID
-	NickName     string `json:"nickName"`     // 昵称
-	Token        string `json:"token"`        // 登录Token
-	PongInterval string `json:"pongInterval"` // 心跳间隔(毫秒)
+	UserID       int64  `json:"userId"`       // 用户ID
+	NickName     string `json:"nickName"`     // 用户昵称
+	Token        string `json:"token"`        // 登录令牌
+	PongInterval int64  `json:"pongInterval"` // 心跳间隔(毫秒)
 }
 
 // UserInfoResponse 用户信息响应数据
@@ -96,63 +96,70 @@ func (e *ApiError) Error() string {
 
 // CaptchaRequest 获取验证码请求
 type CaptchaRequest struct {
-	CaptchaUuid string `json:"captchaUuid"` // 验证码UUID
+	UUID string `json:"uuid"` // 客户端生成的UUID，用于标识验证码
 }
 
 // CaptchaResponse 获取验证码响应
 type CaptchaResponse struct {
-	CaptchaUuid   string `json:"captchaUuid"`   // 验证码UUID
-	CaptchaBase64 string `json:"captchaBase64"` // 验证码图片(Base64)
+	CaptchaBase64 string `json:"captchaBase64"` // 验证码图片Base64编码
+	UUID          string `json:"uuid"`          // 验证码唯一标识
 }
 
 // PwdLoginRequest 密码登录请求
 type PwdLoginRequest struct {
-	LoginName    string `json:"loginName"`    // 用户名
-	Password     string `json:"password"`     // 密码
-	CaptchaCode  string `json:"captchaCode"`  // 验证码
-	CaptchaUuid  string `json:"captchaUuid"`  // 验证码UUID
-	DeviceId     string `json:"deviceId"`     // 设备ID
-	PlatformType string `json:"platformType"` // 平台类型
+	LoginName   string `json:"loginName"`   // 登录账号
+	Password    string `json:"password"`    // 登录密码
+	CaptchaCode string `json:"captchaCode"` // 图形验证码(可选)
+	CaptchaUuid string `json:"captchaUuid"` // 图形验证码UUID(可选)
+	DeviceId    string `json:"deviceId"`    // 设备ID
 }
 
 // TrialLoginReq 试用登录请求
 type TrialLoginReq struct {
-	DeviceId     string `json:"deviceId"`     // 设备ID
-	PlatformType string `json:"platformType"` // 平台类型
+	DeviceId string `json:"deviceId"` // 设备ID
 }
 
 // RegisterRequest 用户注册请求
 type RegisterRequest struct {
-	LoginName   string `json:"loginName"`   // 用户名
-	Password    string `json:"password"`    // 密码
-	Email       string `json:"email"`       // 邮箱(可选)
-	Phone       string `json:"phone"`       // 手机号(可选)
-	CaptchaCode string `json:"captchaCode"` // 验证码
-	CaptchaUuid string `json:"captchaUuid"` // 验证码UUID
+	LoginName   string `json:"loginName"`   // 登录账号，4-20位字母、数字或下划线
+	Password    string `json:"password"`    // 登录密码，6-20位字母、数字或特殊字符
+	KaPassword  string `json:"kaPassword"`  // 卡密
+	CaptchaCode string `json:"captchaCode"` // 图形验证码(可选)
+	CaptchaUuid string `json:"captchaUuid"` // 图形验证码UUID(可选)
+	NickName    string `json:"nickName"`    // 用户昵称
+	DeviceId    string `json:"deviceId"`    // 设备ID
 }
 
 // RegisterResponse 用户注册响应
 type RegisterResponse struct {
-	UserId   string `json:"userId"`   // 用户ID
-	NickName string `json:"nickName"` // 昵称
-	Token    string `json:"token"`    // 登录Token
+	UserID    int64  `json:"userId"`    // 新注册用户的唇一标识
+	NickName  string `json:"nickName"`  // 用户昵称
+	LoginName string `json:"loginName"` // 用户登录账号
 }
 
 // RechargeRequest 账号充值请求
 type RechargeRequest struct {
-	Amount    int64  `json:"amount"`    // 充值金额(单位：分)
-	PayMethod string `json:"payMethod"` // 支付方式
+	LoginName   string `json:"loginName"`   // 登录账号，4-20位字母、数字或下划线
+	KaPassword  string `json:"kaPassword"`  // 充值卡密
+	DeviceId    string `json:"deviceId"`    // 设备ID
+	CaptchaCode string `json:"captchaCode"` // 图形验证码(可选)
+	CaptchaUuid string `json:"captchaUuid"` // 图形验证码UUID(可选)
 }
 
 // KaRechargeKaReq 以卡充卡请求
 type KaRechargeKaReq struct {
-	RechargeKaPwd string `json:"rechargeKaPwd"` // 充值卡密
+	CardPwd         string `json:"cardPwd"`         // 被充值的卡密
+	RechargeCardPwd string `json:"rechargeCardPwd"` // 充值卡密
 }
 
 // ResetPwdRequest 修改密码请求
 type ResetPwdRequest struct {
-	OldPassword string `json:"oldPassword"` // 旧密码
-	NewPassword string `json:"newPassword"` // 新密码
+	LoginName       string `json:"loginName"`       // 登录账号，4-20位字母、数字或下划线
+	OldPassword     string `json:"oldPassword"`     // 旧密码，6-20位字母、数字或特殊字符
+	NewPassword     string `json:"newPassword"`     // 新密码，6-20位字母、数字或特殊字符
+	ConfirmPassword string `json:"confirmPassword"` // 确认密码，6-20位字母、数字或特殊字符
+	CaptchaCode     string `json:"captchaCode"`     // 图形验证码(可选)
+	CaptchaUuid     string `json:"captchaUuid"`     // 图形验证码UUID(可选)
 }
 
 // UnbindDeviceKaPwdRequest 卡密解绑设备请求
@@ -165,71 +172,77 @@ type UnbindDeviceKaPwdRequest struct {
 
 // UpdateCustomConfigReq 更新配置请求
 type UpdateCustomConfigReq struct {
-	ConfigKey   string `json:"configKey"`   // 配置键
-	ConfigValue string `json:"configValue"` // 配置值
+	Config string `json:"config"` // 自定义配置内容
 }
 
 // GetCustomConfigResp 获取配置响应
 type GetCustomConfigResp struct {
-	ConfigKey   string `json:"configKey"`   // 配置键
-	ConfigValue string `json:"configValue"` // 配置值
+	Config string `json:"config"` // 自定义配置内容
 }
 
 // ==================== 程序管理模块 ====================
 
 // ProgramDetailResponse 程序详情响应
 type ProgramDetailResponse struct {
-	ProgramId   int64  `json:"programId"`   // 程序ID
-	ProgramName string `json:"programName"` // 程序名称
-	Version     string `json:"version"`     // 版本
-	Remark      string `json:"remark"`      // 备注
-	CreateTime  string `json:"createTime"`  // 创建时间
-	UpdateTime  string `json:"updateTime"`  // 更新时间
+	ProgramId          int64                `json:"programId"`          // 程序唯一标识
+	Name               string               `json:"name"`               // 程序名称
+	ForceUpdateDict    bool                 `json:"forceUpdateDict"`    // 是否开启强制更新
+	Status             string               `json:"status"`             // 程序状态
+	EnableRegisterDict bool                 `json:"enableRegisterDict"` // 是否开启用户注册
+	Notice             string               `json:"notice"`             // 程序公告内容
+	CurrentVersion     *ProgrameVersionInfo `json:"currentVersion"`     // 当前版本详细信慰
+}
+
+// ProgrameVersionInfo 程序版本信息
+type ProgrameVersionInfo struct {
+	VersionNo      int    `json:"versionNo"`      // 版本号
+	VersionName    string `json:"versionName"`    // 版本名称
+	VersionDesc    string `json:"versionDesc"`    // 版本描述
+	VersionDownUrl string `json:"versionDownUrl"` // 版本下载链接
 }
 
 // ServerTimeResp 服务器时间响应
 type ServerTimeResp struct {
-	Time      int64  `json:"time"`      // 服务器时间戳(毫秒)
-	TimeZone  string `json:"timeZone"`  // 时区
-	Formatted string `json:"formatted"` // 格式化时间
+	ServerTimeStr  string `json:"serverTimeStr"`  // 服务器时间字符串格式 yyyy-MM-dd HH:mm:ss
+	ServerTimeMill int64  `json:"serverTimeMill"` // 服务器时间戳（毫秒）
+	ServerTimeSec  int64  `json:"serverTimeSec"`  // 服务器时间戳（秒）
 }
 
 // ==================== 脚本错误模块 ====================
 
 // ConsumerProgramScriptErrorReportReq 脚本错误上报请求
 type ConsumerProgramScriptErrorReportReq struct {
-	ScriptName    string `json:"scriptName"`    // 脚本名称
-	ErrorMessage  string `json:"errorMessage"`  // 错误信息
-	ErrorStackStr string `json:"errorStackStr"` // 错误堆栈
-	ErrorType     string `json:"errorType"`     // 错误类型
-	DeviceId      string `json:"deviceId"`      // 设备ID
+	ScriptName   string `json:"scriptName"`   // 脚本名称
+	ErrorMessage string `json:"errorMessage"` // 错误信息
+	StackTrace   string `json:"stackTrace"`   // 堪栈信息
+	Line         int    `json:"line"`         // 出错行号
+	OS           string `json:"os"`           // 操作系统
+	OSVersion    string `json:"osVersion"`    // 系统版本
+	DeviceId     string `json:"deviceId"`     // 设备ID
 }
 
 // ==================== 远程控制模块 ====================
 
 // GetRemoteVarReq 获取远程变量/数据请求
 type GetRemoteVarReq struct {
-	VarName string `json:"varName"` // 变量名
+	Key string `json:"key"` // 变量或数据的键名
 }
 
 // RemoteNormalVarResp 远程变量/数据响应
 type RemoteNormalVarResp struct {
-	VarName  string `json:"varName"`  // 变量名
-	VarValue string `json:"varValue"` // 变量值
+	Value string `json:"value"` // 变量或数据的值
 }
 
 // RemoteDataAddReq 添加远程数据请求
 type RemoteDataAddReq struct {
-	Key   string `json:"key"`   // 数据键
-	Value string `json:"value"` // 数据值
-	TTL   int64  `json:"ttl"`   // 过期时间(单位：秒，可选)
+	Key   string `json:"key"`   // 数据键名，最大长偆32
+	Value string `json:"value"` // 数据值，最大长度255
 }
 
 // RemoteDataUpdateReq 更新远程数据请求
 type RemoteDataUpdateReq struct {
-	Key   string `json:"key"`   // 数据键
-	Value string `json:"value"` // 数据值
-	TTL   int64  `json:"ttl"`   // 过期时间(单位：秒，可选)
+	Key   string `json:"key"`   // 数据键名，最大长偆32
+	Value string `json:"value"` // 新的数据值，最大长度255
 }
 
 // RemoteDataDeleteReq 删除远程数据请求
@@ -237,14 +250,22 @@ type RemoteDataDeleteReq struct {
 	Key string `json:"key"` // 数据键
 }
 
-// CallFunctionReq 调用函数请求(新模型)
+// CallFunctionReq 调用函数请求
 type CallFunctionReq struct {
-	FunctionName   string                 `json:"functionName"`   // 函数名
-	FunctionParams map[string]interface{} `json:"functionParams"` // 函数参数
+	FunctionName   string                  `json:"functionName"`   // 函数名称
+	FunctionParams []CallFunctionParamsReq `json:"functionParams"` // 函数参数列表
+}
+
+// CallFunctionParamsReq 函数参数
+type CallFunctionParamsReq struct {
+	ParamName  string `json:"paramName"`  // 参数名称
+	ParamValue string `json:"paramValue"` // 参数值
 }
 
 // CallFunctionResp 调用函数响应
-type CallFunctionResp map[string]interface{}
+type CallFunctionResp struct {
+	Result string `json:"result"` // 函数执行结果
+}
 
 // GetNewestScriptReq 获取最新脚本请求
 type GetNewestScriptReq struct {
@@ -253,26 +274,20 @@ type GetNewestScriptReq struct {
 
 // GetNewestScriptResp 获取最新脚本响应
 type GetNewestScriptResp struct {
-	ScriptId   string `json:"scriptId"`   // 脚本ID
-	ScriptName string `json:"scriptName"` // 脚本名称
-	Version    string `json:"version"`    // 版本
-	Content    string `json:"content"`    // 脚本内容
-	UpdateTime string `json:"updateTime"` // 更新时间
-	Md5        string `json:"md5"`        // 脚本MD5值
+	ScriptName         string `json:"scriptName"`         // 脚本名称
+	VersionNumber      string `json:"versionNumber"`      // 版本号
+	VersionDescription string `json:"versionDescription"` // 版本说明
+	ScriptType         string `json:"scriptType"`         // 脚本类型 TEXT-文本脚本，BINARY-二进制文件
+	ScriptReleaseTime  string `json:"scriptReleaseTime"`  // 脚本发布时间（年-月-日 时:分:秒）
 }
 
 // ScriptDownloadReq 脚本下载请求
 type ScriptDownloadReq struct {
-	ScriptName string `json:"scriptName"` // 脚本名称
-	Version    string `json:"version"`    // 版本(可选,不填则下载最新)
+	ScriptName    string `json:"scriptName"`    // 脚本名称
+	VersionNumber string `json:"versionNumber"` // 版本号
 }
 
 // RemoteScriptDownloadResp 脚本下载响应
 type RemoteScriptDownloadResp struct {
-	ScriptId   string `json:"scriptId"`   // 脚本ID
-	ScriptName string `json:"scriptName"` // 脚本名称
-	Version    string `json:"version"`    // 版本
-	Content    string `json:"content"`    // 脚本内容(加密后)
-	UpdateTime string `json:"updateTime"` // 更新时间
-	Md5        string `json:"md5"`        // 脚本MD5值
+	DownloadUrl string `json:"downloadUrl"` // 脚本的临时下载地址
 }

@@ -9,10 +9,6 @@ func (api *KauthApi) GetCaptcha(req CaptchaRequest) (*CaptchaResponse, *Response
 
 // PwdLogin 用户密码登录
 func (api *KauthApi) PwdLogin(req PwdLoginRequest) (*LoginResponse, *Response, error) {
-	// 如果没有填写平台类型，默认使用 golang
-	if req.PlatformType == "" {
-		req.PlatformType = "golang"
-	}
 	data, resp, err := Request[LoginResponse](api, "/api/consumer/user/pwdlogin", req)
 	if err != nil {
 		return nil, resp, err
@@ -60,10 +56,6 @@ func (api *KauthApi) LoginOut() (*Response, error) {
 
 // TrialLogin 试用登录
 func (api *KauthApi) TrialLogin(req TrialLoginReq) (*LoginResponse, *Response, error) {
-	// 如果没有填写平台类型，默认使用 golang
-	if req.PlatformType == "" {
-		req.PlatformType = "golang"
-	}
 	data, resp, err := Request[LoginResponse](api, "/api/consumer/user/trialLogin", req)
 	if err != nil {
 		return nil, resp, err
@@ -82,11 +74,6 @@ func (api *KauthApi) Register(req RegisterRequest) (*RegisterResponse, *Response
 	data, resp, err := Request[RegisterResponse](api, "/api/consumer/user/register", req)
 	if err != nil {
 		return nil, resp, err
-	}
-
-	// 注册成功，保存 Token
-	if data != nil && data.Token != "" {
-		api.SetToken(data.Token)
 	}
 
 	return data, resp, nil
@@ -217,8 +204,8 @@ func (api *KauthApi) DeleteRemoteData(req RemoteDataDeleteReq) (*Response, error
 }
 
 // CallFunction 调用远程函数
-func (api *KauthApi) CallFunction(req FunctionRequest) (*FunctionResponse, *Response, error) {
-	return Request[FunctionResponse](api, "/api/consumer/consumer/remote/callFunction", req)
+func (api *KauthApi) CallFunction(req CallFunctionReq) (*CallFunctionResp, *Response, error) {
+	return Request[CallFunctionResp](api, "/api/consumer/remote/callFunction", req)
 }
 
 // GetNewestScript 获取最新脚本
